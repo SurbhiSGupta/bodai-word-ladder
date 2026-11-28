@@ -196,19 +196,28 @@ export function useLadderGame(data: WordData, source: GameSource = { kind: 'prac
     }
   }, [over, ladder, length, dictionary, bones, puzzle.par, say, setDraft]);
 
-  // Hints count once per rung, however many times the player opens them.
-  const hintedFor = useRef<string | null>(null);
-  const hint = useCallback((): NextStep | null => {
+  // A hint costs a bone, once per rung, however many times the player opens it. The last
+  // bone is never spent on a hint, since that would end the ladder.
+  const [hintedFor, setHintedFor] = useState<string | null>(null);
+  const hint = useCallback((): NextStep | 'last-bone' | null => {
     if (over) return null;
     const from = currentWord(ladder);
     const step = nextStep(from, puzzle.end, data.index);
-    if (step && hintedFor.current !== from) {
-      hintedFor.current = from;
-      setLadder(noteHint(ladder));
+    if (step && hintedFor !== from) {
+      if (bones !== undefined && bones - ladder.bonesUsed <= 1) return 'last-bone';
+      setHintedFor(from);
+      const next = noteHint(ladder);
+      setLadder(next);
       feel('hint');
+      setAnnouncement(
+        'That hint cost a bone. ' +
+          (bones === undefined
+            ? `${next.bonesUsed} bones used.`
+            : `${Math.max(bones - next.bonesUsed, 0)} of ${bones} bones left.`),
+      );
     }
     return step;
-  }, [over, ladder, puzzle.end, data.index]);
+  }, [over, ladder, puzzle.end, data.index, bones, hintedFor]);
 
   /** Puts a word in the rung being typed, ready for Enter. */
   const fillIn = useCallback((word: string) => setDraft(word), [setDraft]);
@@ -279,6 +288,10 @@ export function useLadderGame(data: WordData, source: GameSource = { kind: 'prac
     showBones: settings.showBones,
     hintStyle: settings.hintStyle,
     hint,
+    /** False on the last bone, unless this rung's hint is already paid for. */
+    canHint:
+      !over &&
+      (bones === undefined || bones - ladder.bonesUsed > 1 || hintedFor === currentWord(ladder)),
     fillIn,
     say,
     wordStatus,

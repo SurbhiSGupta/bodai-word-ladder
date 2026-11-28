@@ -65,7 +65,10 @@ export function HelpScreen({
       </Section>
 
       <Section title="Frisky’s bones">
-        <p>A word that isn’t in our list eats one bone. When they’re gone, the ladder ends.</p>
+        <p>
+          A word that isn’t in our list eats one bone, and so does a hint. When they’re gone, the
+          ladder ends. Your last bone is never spent on a hint.
+        </p>
         <p>
           A word we don’t use (rude or grown-up) just gets a gentle no, and costs nothing. You can
           change the number of bones, or hide them, in Settings.

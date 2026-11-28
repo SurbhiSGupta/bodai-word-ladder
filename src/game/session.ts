@@ -12,11 +12,11 @@ export type Ladder = {
   end: string;
   /** Words added after the start, in order. The last one is the end word once solved. */
   rungs: string[];
-  /** Words tried that weren't in the list. Each one eats a bone. */
+  /** Bones eaten: one for each word tried that isn't in the list, and one for each hint. */
   bonesUsed: number;
   /** Rungs taken back with Undo, most recent last, so Redo can put them back. */
   undone: string[];
-  /** Hints shown so far, counted for the end card. */
+  /** Hints shown so far, counted for the end card. Each one also eats a bone. */
   hints: number;
 };
 
@@ -95,9 +95,9 @@ export function redo(ladder: Ladder): Ladder {
   return { ...ladder, rungs: [...ladder.rungs, word], undone: ladder.undone.slice(0, -1) };
 }
 
-/** Counts one hint. */
+/** Counts one hint, which costs a bone. */
 export function noteHint(ladder: Ladder): Ladder {
-  return { ...ladder, hints: ladder.hints + 1 };
+  return { ...ladder, hints: ladder.hints + 1, bonesUsed: ladder.bonesUsed + 1 };
 }
 
 /** Same puzzle, fresh ladder and a full set of bones. */

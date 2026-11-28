@@ -101,6 +101,10 @@ export function GameScreen({ data, source, onHome, challenge }: Props) {
 
   function openHint() {
     const step = game.hint();
+    if (step === 'last-bone') {
+      game.say('Only one bone left, so no hints. You can do this!', 'info');
+      return;
+    }
     if (!step) {
       game.say('No way up from here. Try Undo.', 'info');
       return;
@@ -336,8 +340,19 @@ export function GameScreen({ data, source, onHome, challenge }: Props) {
             <Button variant="quiet" onClick={game.redo} disabled={!game.canRedo}>
               Redo
             </Button>
-            <Button variant="quiet" aria-label="Hint (shortcut: ?)" onClick={openHint}>
+            <Button
+              variant="quiet"
+              aria-label={
+                game.canHint ? 'Hint, costs a bone (shortcut: ?)' : 'No hints on your last bone'
+              }
+              className="gap-1 px-3 whitespace-nowrap"
+              onClick={openHint}
+              disabled={!game.canHint}
+            >
               💡
+              {game.showBones && game.bones !== undefined && (
+                <span className="text-small font-semibold text-muted">−1🦴</span>
+              )}
             </Button>
             <Button variant="quiet" aria-label="Look up the word you've typed" onClick={lookUp}>
               🔍
@@ -440,6 +455,7 @@ export function GameScreen({ data, source, onHome, challenge }: Props) {
             })()}
             <p className="text-small text-muted">
               {hintStep.stepsLeft} {hintStep.stepsLeft === 1 ? 'step' : 'steps'} to go from here.
+              Frisky ate a bone for this hint 🦴
             </p>
             {hintRevealed ? (
               <div className="flex items-center justify-between gap-3">

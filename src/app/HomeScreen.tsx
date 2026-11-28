@@ -220,9 +220,25 @@ export function HomeScreen(props: Props) {
         {opposites && (
           <p className="text-small opacity-80">Every Friday, the two words are opposites.</p>
         )}
-        <Button size="lg" onClick={props.onPlayToday} disabled={!todayPuzzle}>
-          {todayResult ? 'See your ladder' : todayInProgress ? 'Continue' : 'Play'}
-        </Button>
+        {todayResult ? (
+          <div className="flex gap-2">
+            <Button
+              variant="quiet"
+              size="lg"
+              className="flex-1 whitespace-nowrap"
+              onClick={props.onPlayToday}
+            >
+              Your ladder
+            </Button>
+            <Button size="lg" className="flex-[2]" onClick={props.onPractice}>
+              Play next
+            </Button>
+          </div>
+        ) : (
+          <Button size="lg" onClick={props.onPlayToday} disabled={!todayPuzzle}>
+            {todayInProgress ? 'Continue' : 'Play'}
+          </Button>
+        )}
       </section>
 
       {props.challenge && (

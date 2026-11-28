@@ -5,6 +5,7 @@ import {
   currentWord,
   isOutOfBones,
   newLadder,
+  noteHint,
   redo,
   restart,
   tryWord,
@@ -105,6 +106,12 @@ describe('bones', () => {
     expect(isOutOfBones(ladder, 3)).toBe(true);
     expect(isOutOfBones(ladder, 5)).toBe(false);
     expect(isOutOfBones(ladder)).toBe(false);
+  });
+
+  it('a hint eats a bone and is counted', () => {
+    const ladder = noteHint(newLadder('fire', 'cold'));
+    expect(ladder.bonesUsed).toBe(1);
+    expect(ladder.hints).toBe(1);
   });
 
   it('restart gives the same puzzle with every bone back', () => {

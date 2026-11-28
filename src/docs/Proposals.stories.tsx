@@ -10,6 +10,8 @@ import { OppositesCompare } from './OppositesProposals.tsx';
 import { ShareCompare } from './ShareProposals.tsx';
 import { ThemeCompare } from './ThemeProposals.tsx';
 import { IconCompare, IconHomeScreens } from './IconProposals.tsx';
+import { SolvedCardCompare } from './SolvedCardProposals.tsx';
+import { HintCostCompare } from './HintCostProposals.tsx';
 
 /**
  * Side-by-side color proposals, kept as a record of what was compared and chosen. Each column overrides a few light-mode tokens,
@@ -132,4 +134,16 @@ export const Icon: StoryObj = {
 export const IconOnPhone: StoryObj = {
   name: 'App icon: climb vs ladder on a phone (ladder chosen)',
   render: () => <IconHomeScreens />,
+};
+
+/** Phase 6: once today's puzzle is solved, the big button leads to more play. */
+export const SolvedCard: StoryObj = {
+  name: 'Today card once solved: Play next (two buttons chosen)',
+  render: () => <SolvedCardCompare />,
+};
+
+/** Phase 6: a hint costs a bone, so the price shows before the tap. */
+export const HintCost: StoryObj = {
+  name: 'Hint cost: price in the button or a tag (in the button chosen)',
+  render: () => <HintCostCompare />,
 };
