@@ -54,9 +54,19 @@ describe('tryWord', () => {
     expect(checkWord(ladder, 'fi', dictionary)).toBe('incomplete');
   });
 
-  it('does not allow going back to a word already on the ladder', () => {
-    const { ladder } = tryWord(newLadder('fire', 'cold'), 'hire', dictionary);
-    expect(checkWord(ladder, 'fire', dictionary)).toBe('already-used');
+  it('steps back down to a word already on the ladder, ready for Redo', () => {
+    let ladder = newLadder('fire', 'cold');
+    for (const word of ['fore', 'core', 'cord']) ladder = tryWord(ladder, word, dictionary).ladder;
+    const back = tryWord(ladder, 'core', dictionary);
+    expect(back.result).toBe('stepped-back');
+    expect(back.ladder.rungs).toEqual(['fore', 'core']);
+    expect(redo(back.ladder).rungs).toEqual(['fore', 'core', 'cord']);
+    const toStart = tryWord(
+      tryWord(newLadder('fire', 'cold'), 'hire', dictionary).ladder,
+      'fire',
+      dictionary,
+    );
+    expect(toStart.ladder.rungs).toEqual([]);
   });
 
   it('solves FIRE to COLD', () => {

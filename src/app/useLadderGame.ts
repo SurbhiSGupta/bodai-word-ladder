@@ -178,6 +178,11 @@ export function useLadderGame(data: WordData, source: GameSource = { kind: 'prac
       feel(next.rungs.length < puzzle.par ? 'under-par' : 'solved');
       setDraft('');
       setAnnouncement(`${spoken}. Solved in ${next.rungs.length} steps.`);
+    } else if (result === 'stepped-back') {
+      feel('rung-added');
+      setDraft('');
+      say(`Back down to ${spoken}`, 'info');
+      setAnnouncement(`Back down to ${spoken}. ${next.rungs.length} so far.`);
     } else if (result === 'not-a-word') {
       feel('not-a-word');
       setShakes((n) => n + 1);
@@ -202,7 +207,7 @@ export function useLadderGame(data: WordData, source: GameSource = { kind: 'prac
   const hint = useCallback((): NextStep | 'last-bone' | null => {
     if (over) return null;
     const from = currentWord(ladder);
-    const step = nextStep(from, puzzle.end, data.index);
+    const step = nextStep(from, puzzle.end, data.index, [ladder.start, ...ladder.rungs]);
     if (step && hintedFor !== from) {
       if (bones !== undefined && bones - ladder.bonesUsed <= 1) return 'last-bone';
       setHintedFor(from);

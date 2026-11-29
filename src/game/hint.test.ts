@@ -11,6 +11,7 @@ describe('nextStep', () => {
       position: 1,
       letter: 'o',
       stepsLeft: 4,
+      back: false,
     });
   });
 
@@ -53,5 +54,30 @@ describe('maskClue', () => {
 
   it('leaves other words alone', () => {
     expect(maskClue('a written work', ['book'])).toBe('A written work');
+  });
+});
+
+describe('nextStep around words already used', () => {
+  // WAIL → TAIL → TOIL → BOIL: going on means TOIL again, so the hint says step back.
+  const index = buildNeighborIndex(['wail', 'tail', 'toil', 'boil', 'tool', 'toot', 'tout']);
+
+  it('says to step back when the only way up is a word already on the ladder', () => {
+    const step = nextStep('boil', 'tout', index, ['wail', 'tail', 'toil']);
+    expect(step).toMatchObject({ word: 'toil', back: true, stepsLeft: 4 });
+  });
+
+  it('takes a fresh word when there is one', () => {
+    const wider = buildNeighborIndex([
+      'wail',
+      'tail',
+      'toil',
+      'boil',
+      'bool',
+      'tool',
+      'toot',
+      'tout',
+    ]);
+    const step = nextStep('boil', 'tout', wider, ['wail', 'tail', 'toil']);
+    expect(step).toMatchObject({ word: 'bool', back: false });
   });
 });

@@ -454,6 +454,7 @@ export function GameScreen({ data, source, onHome, challenge }: Props) {
               );
             })()}
             <p className="text-small text-muted">
+              {hintStep.back && 'It’s already on your ladder, so taking it steps you back down. '}
               {hintStep.stepsLeft} {hintStep.stepsLeft === 1 ? 'step' : 'steps'} to go from here.
               Frisky ate a bone for this hint 🦴
             </p>

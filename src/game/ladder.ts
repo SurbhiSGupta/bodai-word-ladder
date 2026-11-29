@@ -55,7 +55,7 @@ export function isDeadEnd(word: string, index: NeighborIndex): boolean {
  * Distance (in steps) from `start` to every word it can reach, by breadth-first search.
  * The start itself is at distance 0. Also keeps each word's previous step, to rebuild paths.
  */
-function explore(start: string, index: NeighborIndex) {
+function explore(start: string, index: NeighborIndex, avoid?: ReadonlySet<string>) {
   const distance = new Map<string, number>([[start, 0]]);
   const previous = new Map<string, string>();
   const queue = [start];
@@ -64,7 +64,7 @@ function explore(start: string, index: NeighborIndex) {
     const word = queue[head]!;
     const next = distance.get(word)! + 1;
     for (const neighbor of neighborsOf(word, index)) {
-      if (distance.has(neighbor)) continue;
+      if (distance.has(neighbor) || avoid?.has(neighbor)) continue;
       distance.set(neighbor, next);
       previous.set(neighbor, word);
       queue.push(neighbor);
@@ -74,14 +74,19 @@ function explore(start: string, index: NeighborIndex) {
 }
 
 /**
- * The shortest ladder from `start` to `end`, including both ends,
- * or null when there is no path at all.
+ * The shortest ladder from `start` to `end`, including both ends, or null when there is
+ * no path at all. Words in `avoid` are never stepped on.
  */
-export function shortestPath(start: string, end: string, index: NeighborIndex): string[] | null {
+export function shortestPath(
+  start: string,
+  end: string,
+  index: NeighborIndex,
+  avoid?: ReadonlySet<string>,
+): string[] | null {
   if (start.length !== end.length) return null;
   if (start === end) return [start];
 
-  const { previous } = explore(start, index);
+  const { previous } = explore(start, index, avoid);
   if (!previous.has(end)) return null;
 
   const path = [end];

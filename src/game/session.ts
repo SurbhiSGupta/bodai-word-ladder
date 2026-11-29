@@ -27,7 +27,8 @@ export type MoveResult =
   | 'incomplete'
   | 'same-word'
   | 'not-one-letter'
-  | 'already-used'
+  /** A word lower on the ladder: the climb goes back down to it, like Undo. */
+  | 'stepped-back'
   | 'blocked'
   | 'not-a-word';
 
@@ -58,7 +59,7 @@ export function checkWord(ladder: Ladder, word: string, dictionary: Dictionary):
   if (word.length !== previous.length || word.includes(' ')) return 'incomplete';
   if (word === previous) return 'same-word';
   if (!isOneLetterApart(previous, word)) return 'not-one-letter';
-  if (word === ladder.start || ladder.rungs.includes(word)) return 'already-used';
+  if (word === ladder.start || ladder.rungs.includes(word)) return 'stepped-back';
   if (dictionary.isBlocked(word)) return 'blocked';
   if (!dictionary.accepts(word) && word !== ladder.end) return 'not-a-word';
   return word === ladder.end ? 'solved' : 'added';
@@ -74,6 +75,19 @@ export function tryWord(
   const result = checkWord(ladder, word, dictionary);
   if (result === 'added' || result === 'solved') {
     return { ladder: { ...ladder, rungs: [...ladder.rungs, word], undone: [] }, result };
+  }
+  if (result === 'stepped-back') {
+    // Everything above that word comes off, ready for Redo in the same order.
+    const keep = word === ladder.start ? 0 : ladder.rungs.indexOf(word) + 1;
+    const removed = ladder.rungs.slice(keep);
+    return {
+      ladder: {
+        ...ladder,
+        rungs: ladder.rungs.slice(0, keep),
+        undone: [...ladder.undone, ...removed.reverse()],
+      },
+      result,
+    };
   }
   if (result === 'not-a-word') {
     return { ladder: { ...ladder, bonesUsed: ladder.bonesUsed + 1 }, result };
@@ -111,7 +125,7 @@ export const RESULT_MESSAGES: Record<Exclude<MoveResult, 'added'>, string> = {
   incomplete: 'Fill in every letter',
   'same-word': 'Change one letter',
   'not-one-letter': 'Change just one letter',
-  'already-used': "That word's already on the ladder",
+  'stepped-back': 'Back down to that word',
   blocked: "Let's keep it friendly 🐾",
   'not-a-word': 'Not in our word list',
 };

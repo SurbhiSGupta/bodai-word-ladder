@@ -15,19 +15,34 @@ export type NextStep = {
   letter: string;
   /** Steps still needed from here, including this one. */
   stepsLeft: number;
+  /** The word is already lower on the ladder, so taking it steps back down to it. */
+  back: boolean;
 };
 
 /**
  * The next step on a shortest ladder from `current` to `end`, through everyday words.
- * Null when there's no way up from here (a dead end), so the player can Undo.
+ * Words already on the ladder (`used`) are avoided; when the only way up goes back
+ * through one, the hint says to step back down to it. Null when there's no way at all.
  */
-export function nextStep(current: string, end: string, index: NeighborIndex): NextStep | null {
+export function nextStep(
+  current: string,
+  end: string,
+  index: NeighborIndex,
+  used: readonly string[] = [],
+): NextStep | null {
   if (current === end) return null;
-  const path = shortestPath(current, end, index);
+  const path =
+    shortestPath(current, end, index, new Set(used)) ?? shortestPath(current, end, index);
   const word = path?.[1];
   if (!path || !word) return null;
   const position = Array.from(word).findIndex((letter, i) => letter !== current[i]);
-  return { word, position, letter: word[position]!, stepsLeft: path.length - 1 };
+  return {
+    word,
+    position,
+    letter: word[position]!,
+    stepsLeft: path.length - 1,
+    back: used.includes(word),
+  };
 }
 
 const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh'];
